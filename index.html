@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Courtroom Empire PRO</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(-45deg,#1e3c72,#2a5298,#0f2027,#203a43);
+    background-size:400% 400%;
+    animation:gradientMove 10s ease infinite;
+    color:white;
+    text-align:center;
+}
+
+@keyframes gradientMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container{
+    padding:20px;
+}
+
+button{
+    padding:10px 16px;
+    margin:6px;
+    border:none;
+    border-radius:8px;
+    background:#00c6ff;
+    color:white;
+    font-size:14px;
+}
+
+textarea{
+    width:90%;
+    height:80px;
+    border-radius:8px;
+    padding:10px;
+    margin:10px;
+}
+
+.bar{
+    height:20px;
+    width:80%;
+    background:#444;
+    margin:10px auto;
+    border-radius:10px;
+}
+
+.fill{
+    height:100%;
+    width:50%;
+    background:lime;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>⚖ Courtroom Empire PRO</h1>
+
+<h3>Case <span id="level">1</span>/10</h3>
+
+<p>💰 Money: <span id="money">1000</span> |
+⭐ Reputation: <span id="rep">50</span></p>
+
+<div class="bar">
+<div id="judgeBar" class="fill"></div>
+</div>
+<p>Judge Approval</p>
+
+<p id="caseText">Client accused of theft. Defend your client.</p>
+
+<textarea id="debateInput" placeholder="Type your argument here..."></textarea>
+<br>
+<button onclick="submitDebate()">🎤 Submit Argument</button>
+<button onclick="saveGame()">💾 Save</button>
+<button onclick="loadGame()">📂 Load</button>
+
+<p id="message"></p>
+
+</div>
+
+<script>
+
+let level=1;
+let money=1000;
+let reputation=50;
+let judgeApproval=50;
+
+const cases=[
+"Theft accusation case.",
+"Property dispute case.",
+"Corporate fraud case.",
+"Criminal defense case.",
+"Medical negligence case.",
+"Cyber crime case.",
+"Political corruption case.",
+"International dispute case.",
+"Murder defense case.",
+"AI Rights vs Humanity 🔥"
+];
+
+function updateUI(){
+    document.getElementById("level").innerText=level;
+    document.getElementById("money").innerText=money;
+    document.getElementById("rep").innerText=reputation;
+    document.getElementById("judgeBar").style.width=judgeApproval+"%";
+}
+
+function submitDebate(){
+    let text=document.getElementById("debateInput").value.toLowerCase();
+    let score=0;
+
+    if(text.includes("evidence")) score+=15;
+    if(text.includes("law")) score+=10;
+    if(text.includes("justice")) score+=10;
+    if(text.includes("proof")) score+=15;
+    if(text.includes("innocent")) score+=20;
+
+    judgeApproval+=score-10;
+
+    if(judgeApproval>=100){
+        winCase();
+    }
+    else if(judgeApproval<=0){
+        loseCase();
+    }
+    else{
+        document.getElementById("message").innerText="Judge evaluating... Score: "+score;
+    }
+
+    document.getElementById("debateInput").value="";
+    updateUI();
+}
+
+function winCase(){
+    money+=1000;
+    reputation+=10;
+    nextLevel("🏆 Case Won!");
+}
+
+function loseCase(){
+    reputation-=15;
+    nextLevel("❌ Case Lost!");
+}
+
+function nextLevel(msg){
+    if(level===10){
+        document.getElementById("message").innerText="👑 You Built a Legal Empire!";
+        return;
+    }
+    level++;
+    judgeApproval=50;
+    document.getElementById("caseText").innerText=cases[level-1];
+    document.getElementById("message").innerText=msg+" Next Case!";
+    updateUI();
+}
+
+function saveGame(){
+    let data={
+        level:level,
+        money:money,
+        reputation:reputation,
+        judgeApproval:judgeApproval
+    };
+    localStorage.setItem("courtGame",JSON.stringify(data));
+    document.getElementById("message").innerText="Game Saved!";
+}
+
+function loadGame(){
+    let data=JSON.parse(localStorage.getItem("courtGame"));
+    if(data){
+        level=data.level;
+        money=data.money;
+        reputation=data.reputation;
+        judgeApproval=data.judgeApproval;
+        document.getElementById("caseText").innerText=cases[level-1];
+        document.getElementById("message").innerText="Game Loaded!";
+        updateUI();
+    }
+}
+
+updateUI();
+
+</script>
+
+</body>
+</html>
